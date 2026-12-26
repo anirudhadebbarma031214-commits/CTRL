@@ -1,0 +1,16 @@
+{
+  "name": "ctrl-desktop",
+  "version": "1.0.0",
+  "description": "CTRL - your personal desktop AI assistant",
+  "main": "src/main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis" },
+  "devDependencies": { "electron": "^34.0.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "studio.ani.ctrl",
+    "productName": "CTRL",
+    "directories": { "output": "dist" },
+    "files": ["src/**/*", "package.json"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true }
+  }
+}
