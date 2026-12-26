@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const { spawn } = require('child_process');
+const fs = require('fs');
 const path = require('path');
 
 const allowedApps = {
@@ -42,8 +43,13 @@ ipcMain.handle('ctrl:open-app', async (_event, requested) => {
   }
   const entry = allowedApps[key];
   if (!entry) return { ok: false, message: 'That app is not on CTRL’s approved app list.' };
+  const candidates = {
+    firefox: [path.join(process.env.ProgramFiles || 'C:\\\\Program Files', 'Mozilla Firefox', 'firefox.exe'), path.join(process.env['ProgramFiles(x86)'] || 'C:\\\\Program Files (x86)', 'Mozilla Firefox', 'firefox.exe')],
+    chrome: [path.join(process.env.ProgramFiles || 'C:\\\\Program Files', 'Google', 'Chrome', 'Application', 'chrome.exe'), path.join(process.env['ProgramFiles(x86)'] || 'C:\\\\Program Files (x86)', 'Google', 'Chrome', 'Application', 'chrome.exe')]
+  };
+  const executable = (candidates[key] || []).find(p => fs.existsSync(p)) || entry.command;
   return new Promise(resolve => {
-    const child = spawn(entry.command, entry.args, { detached: true, stdio: 'ignore', windowsHide: true });
+    const child = spawn(executable, entry.args, { detached: true, stdio: 'ignore', windowsHide: true });
     child.once('error', () => resolve({ ok: false, message: key + ' was not found. Is it installed?' }));
     child.once('spawn', () => { child.unref(); resolve({ ok: true, message: 'Opening ' + key + '.' }); });
   });
